@@ -6,7 +6,7 @@ import { createApp } from './app.js';
 
 dotenv.config();
 
-const port = Number(process.env.PORT) || 5000;
+const port = Number(process.env.PORT) || 4001;
 const dbPath = process.env.DATABASE_PATH || path.resolve(process.cwd(), 'data', 'events.db');
 
 const db = createDatabase(dbPath);

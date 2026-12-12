@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
-import { createApp } from '../../src/app.js';
+import { createApp } from '../src/app.js';
 import { createTestDb, type TestDbContext } from './helpers/testDb.js';
 
 describe('Auth API (/api/auth)', () => {

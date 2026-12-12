@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { z } from 'zod';
 import { ValidationError } from '../errors/AppError.js';
 import type { EventService } from '../services/eventService.js';
+import { parsePositiveId } from '../utils/validation.js';
 
 const isoDateSchema = z.string().refine((val) => !Number.isNaN(Date.parse(val)), {
   message: 'Invalid date/time format'
@@ -21,14 +22,6 @@ const createEventSchema = z.object({
 });
 
 const updateEventSchema = createEventSchema.partial();
-
-function parsePositiveId(rawId: string): number {
-  const id = Number(rawId);
-  if (!Number.isInteger(id) || id <= 0) {
-    throw new ValidationError('Invalid event ID');
-  }
-  return id;
-}
 
 function parseOptionalNumber(raw: unknown, fieldName: string): number | undefined {
   if (raw === undefined || raw === '') {
@@ -103,7 +96,7 @@ export class EventController {
 
   update = (req: Request, res: Response, next: NextFunction): void => {
     try {
-      const id = parsePositiveId(String(req.params.id));
+      const id = parsePositiveId(String(req.params.id), 'event');
       const parsed = updateEventSchema.parse(req.body);
       const updated = this.eventService.updateEvent(id, parsed);
       res.status(200).json(updated);
@@ -114,7 +107,7 @@ export class EventController {
 
   delete = (req: Request, res: Response, next: NextFunction): void => {
     try {
-      const id = parsePositiveId(String(req.params.id));
+      const id = parsePositiveId(String(req.params.id), 'event');
       this.eventService.deleteEvent(id);
       res.status(200).json({ message: 'Event deleted successfully' });
     } catch (err) {

@@ -1,38 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import request from 'supertest';
-import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
 import { createApp } from '../src/app.js';
-import { createTestDb, type TestDbContext } from './helpers/testDb.js';
-
-function futureIso(daysFromNow: number): string {
-  return new Date(Date.now() + daysFromNow * 24 * 60 * 60 * 1000).toISOString();
-}
-
-function pastIso(daysAgo: number): string {
-  return new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000).toISOString();
-}
-
-function createAuthToken(
-  ctx: TestDbContext,
-  options: { name: string; email: string; role: 'user' | 'admin' }
-): { token: string; userId: number } {
-  const passwordHash = bcrypt.hashSync('Password123!', 4);
-  const now = new Date().toISOString();
-  const result = ctx.db
-    .prepare(
-      'INSERT INTO users (name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)'
-    )
-    .run(options.name, options.email, passwordHash, options.role, now);
-
-  const userId = Number(result.lastInsertRowid);
-  const token = jwt.sign(
-    { userId, email: options.email, role: options.role },
-    process.env.JWT_SECRET!,
-    { expiresIn: '1h' }
-  );
-  return { token, userId };
-}
+import {
+  createTestAuthToken,
+  createTestDb,
+  futureIso,
+  pastIso,
+  type TestDbContext
+} from './helpers/testDb.js';
 
 describe('Events API (/api/events)', () => {
   let ctx: TestDbContext;
@@ -44,12 +19,12 @@ describe('Events API (/api/events)', () => {
     process.env.JWT_SECRET = 'test-jwt-secret-key';
     ctx = createTestDb('events');
     app = createApp(ctx.db);
-    adminToken = createAuthToken(ctx, {
+    adminToken = createTestAuthToken(ctx, {
       name: 'Admin User',
       email: 'admin@example.com',
       role: 'admin'
     }).token;
-    userToken = createAuthToken(ctx, {
+    userToken = createTestAuthToken(ctx, {
       name: 'Regular User',
       email: 'user@example.com',
       role: 'user'
